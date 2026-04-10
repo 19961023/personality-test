@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI人格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-page {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .logo {
+            font-size: 70px;
+            margin-bottom: 15px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #6b7280;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            color: #92400e;
+            line-height: 1.6;
+            border: 2px solid #fbbf24;
+        }
+
+        .warning strong {
+            color: #b45309;
+        }
+
+        .btn {
+            padding: 16px 45px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(59, 130, 246, 0.2);
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+            transition: width 0.3s ease;
+        }
+
+        .question-counter {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .question-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px 25px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            margin-bottom: 25px;
+            line-height: 1.7;
+            color: #333;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px 22px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            color: #475569;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .option:hover {
+            background: #f1f5f9;
+            border-color: #3b82f6;
+            color: #333;
+        }
+
+        .option:active {
+            transform: scale(0.98);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.9);
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .back-btn:hover {
+            background: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .back-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-page {
+            padding: 20px 0;
+        }
+
+        .result-header {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+        }
+
+        .result-header h2 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .result-image {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .result-image canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .result-main {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .result-code {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 3px;
+        }
+
+        .result-name {
+            font-size: 1.3rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .result-match {
+            display: inline-block;
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            color: #fff;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .result-meme {
+            font-size: 0.95rem;
+            color: #3b82f6;
+            margin-bottom: 20px;
+            font-style: italic;
+            padding: 15px;
+            background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+            border-radius: 12px;
+            text-align: center;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .result-description {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .dimensions-title {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dimension-bars {
+            margin-bottom: 20px;
+        }
+
+        .dimension-bar {
+            margin-bottom: 12px;
+        }
+
+        .dimension-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .dimension-track {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .dimension-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+            background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+        }
+
+        .disclaimer {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #92400e;
+            line-height: 1.6;
+        }
+
+        .disclaimer strong {
+            color: #b45309;
+        }
+
+        .author-note {
+            background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #6b7280;
+            line-height: 1.7;
+            border: 1px solid #d1d5db;
+        }
+
+        .author-note strong {
+            color: #3b82f6;
+        }
+
+        .share-section {
+            margin-top: 20px;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .share-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .share-btn.copy {
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            color: white;
+        }
+
+        .share-btn.restart {
+            background: #f8fafc;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #3b82f6;
+        }
+
+        .footer-text {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 480px) {
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .question-text {
+                font-size: 1rem;
+            }
+
+            .result-code {
+                font-size: 2.2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-container" id="progressContainer" style="display: none;">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="container">
+        <div class="page active" id="startPage">
+            <div class="start-page">
+                <div class="logo">🤡</div>
+                <h1 class="title">SBTI人格测试</h1>
+                <p class="subtitle">
+                    MBTI已经过时，SBTI来了<br>
+                    扎心 · 真实 · 摆烂 · 自嘲
+                </p>
+                <div class="warning">
+                    <strong>⚠️ 测试须知</strong><br><br>
+                    本测试纯属娱乐，毫无科学依据<br>
+                    结果可能扎心，请做好心理准备<br>
+                    多次测试结果可能不同（故意的）<br>
+                    请勿用于诊断、面试、相亲、分手、招魂、算命或人生判决书
+                </div>
+                <button type="button" class="btn btn-primary" id="startBtn">开始测试 ✨</button>
+            </div>
+        </div>
+
+        <div class="page" id="questionPage">
+            <div class="question-counter">
+                <span id="currentQ">1</span> / <span id="totalQ">30</span>
+            </div>
+            <div class="question-card">
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            <div class="nav-buttons">
+                <button type="button" class="nav-btn back-btn" id="backBtn" style="display: none;">← 上一题</button>
+            </div>
+        </div>
+
+        <div class="page" id="resultPage">
+            <div class="result-page">
+                <div class="result-header">
+                    <h2>怎么样，被我拿捏了吧？</h2>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-image">
+                        <canvas id="resultCanvas" width="360" height="360"></canvas>
+                    </div>
+                    <div class="result-main">
+                        <div class="result-code" id="resultCode"></div>
+                        <div class="result-name" id="resultName"></div>
+                        <div class="result-match">匹配度 <span id="resultMatch">0</span>%</div>
+                    </div>
+                    <div class="result-meme" id="resultMeme"></div>
+                    <div class="result-description" id="resultDescription"></div>
+                    
+                    <div class="dimensions-title">📊 十五维度评分</div>
+                    <div class="dimension-bars" id="dimensionBars"></div>
+                </div>
+
+                <div class="card">
+                    <div class="disclaimer">
+                        <strong>🔔 友情提示</strong><br><br>
+                        本测试仅供娱乐，别拿它当诊断、面试、相亲、分手、招魂、算命或人生判决书。测试结果半随机，多次测试可能不同，请勿过度解读。人生是自己的，不是测试定义的。
+                    </div>
+
+                    <div class="author-note">
+                        <strong>📝 作者的话</strong><br><br>
+                        本测试灵感来自B站UP主@蛆肉儿串儿，初衷是劝诫一位爱喝酒的朋友戒酒。由于作者的人格是SHIT倒霉蛋，所以平等的攻击了各位，在此抱歉！不过好玩为主，还请不要用于盈利呀。
+                    </div>
+
+                    <div class="share-section">
+                        <div class="share-buttons">
+                            <button type="button" class="share-btn copy" id="copyBtn">📋 复制结果</button>
+                            <button type="button" class="share-btn restart" id="restartBtn">🔄 再测一次</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-text">
+                    SBTI人格测试 © 2024<br>
+                    纯属娱乐，请勿当真
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在分析你的灵魂...</div>
+    </div>
+
+    <script>
+        const personalityTypes = {
+            'THINK': {
+                name: '思考者',
+                colors: ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe'],
+                accent: '#1d4ed8',
+                meme: '"我想了108种可能，最后选了最坏的那种"',
+                description: '你是那种点外卖要纠结半小时的人。脑子里永远在预演各种情况，最优解和最坏结果都要过一遍。朋友说你"想太多"，但你觉得他们想太少。睡前复盘今天说过的每句话，越想越觉得当时应该闭嘴。',
+                emoji: '🤔',
+                pattern: 'brain'
+            },
+            'GOGO': {
+                name: '行动派',
+                colors: ['#ef4444', '#f87171', '#fca5a5', '#fecaca'],
+                accent: '#dc2626',
+                meme: '"先干了再说，后果以后再想"',
+                description: '想到什么就做什么，执行力拉满。买了健身卡、报了网课、办了借书证...然后就没有然后了。你的收藏夹里全是"稍后看"，你的待办事项里全是"进行中"。热情来得快去得也快，但没关系，下一个项目已经在路上了！',
+                emoji: '🚀',
+                pattern: 'rocket'
+            },
+            'CTRL': {
+                name: '拿捏者',
+                colors: ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe'],
+                accent: '#7c3aed',
+                meme: '"我都看透了，但我不说"',
+                description: '你有一双看透一切的眼睛。谁在演戏、谁在装、谁有目的，你一眼就能看出来。但你选择不说，静静看他们表演。朋友圈的瓜你早就吃完了，但从来不发表评论。朋友都说你"城府深"，其实你只是懒得解释。',
+                emoji: '🎯',
+                pattern: 'eye'
+            },
+            'SOLO': {
+                name: '孤独人',
+                colors: ['#14b8a6', '#2dd4bf', '#5eead4', '#99f6e4'],
+                accent: '#0d9488',
+                meme: '"不是不需要人，是不想将就"',
+                description: '一个人吃饭、一个人看电影、一个人旅行，你觉得都挺好的。不是社恐，只是觉得社交太累。朋友约你出门，你第一反应是"能不能不去"。但偶尔也会想，如果有个人懂你的沉默，那该多好。',
+                emoji: '🌙',
+                pattern: 'moon'
+            },
+            'LOVER': {
+                name: '多情者',
+                colors: ['#ec4899', '#f472b6', '#f9a8d4', '#fbcfe8'],
+                accent: '#db2777',
+                meme: '"我又心动了，这是今年第18次"',
+                description: '你的心是玻璃做的，碎了又碎，但每次都能重新拼起来。容易心动、容易投入、容易受伤。每段感情你都全力以赴，然后遍体鳞伤。朋友劝你"长点心"，但你觉得，爱过总比没爱过好...大概吧。',
+                emoji: '💔',
+                pattern: 'heart'
+            },
+            'FAKE': {
+                name: '伪人',
+                colors: ['#64748b', '#94a3b8', '#cbd5e1', '#e2e8f0'],
+                accent: '#475569',
+                meme: '"刚才那个不是真正的我"',
+                description: '你是社交变色龙，见谁都能聊。但聊完之后总觉得空虚："刚才那个不是我"。你有无数个社交面具，但忘了真实的自己长什么样。深夜独处时会想：我到底是谁？算了，明天还要继续演。',
+                emoji: '🎭',
+                pattern: 'mask'
+            },
+            'MUM': {
+                name: '妈妈型',
+                colors: ['#f97316', '#fb923c', '#fdba74', '#fed7aa'],
+                accent: '#ea580c',
+                meme: '"你们先吃，我再忙会儿"',
+                description: '你是所有人的妈妈。提醒朋友多穿衣服、记得吃饭、早点睡觉。谁有困难你第一个冲上去，但你自己累得要死从不说。生日记得所有人的，但没人记得你的。你习惯了照顾别人，却忘了自己也需要被照顾。',
+                emoji: '🤱',
+                pattern: 'heart'
+            },
+            'ATM': {
+                name: '送钱者',
+                colors: ['#22c55e', '#4ade80', '#86efac', '#bbf7d0'],
+                accent: '#16a34a',
+                meme: '"你说帮我就帮吧，反正我也不会拒绝"',
+                description: '你是朋友圈里的人形ATM。别人一句"帮帮我"，你就心软了。借钱从来不催，请客从来不AA。你的善良被当成理所当然，但下次你还是学不会拒绝。钱包空了，心也累了，但下次还是会掏钱。',
+                emoji: '💰',
+                pattern: 'coin'
+            },
+            'WOC': {
+                name: '震惊者',
+                colors: ['#f43f5e', '#fb7185', '#fda4af', '#fecdd3'],
+                accent: '#e11d48',
+                meme: '"我的三观今天又刷新了"',
+                description: '你是网上冲浪的一线战士。每天都被新闻震惊，三观天天刷新。看到离谱的事就想分享，然后发现更离谱的还在后面。你的收藏夹全是"震惊"系列，你的表情包库存已经爆满。这个世界太疯狂了，但你停不下来。',
+                emoji: '😱',
+                pattern: 'lightning'
+            },
+            'FUCK': {
+                name: '暴躁人',
+                colors: ['#dc2626', '#ef4444', '#f87171', '#fca5a5'],
+                accent: '#b91c1c',
+                meme: '"我看不惯我就要说！"',
+                description: '你的情绪写在脸上，藏都藏不住。看不惯就炸，不爽就说。内耗？不存在的，你只外耗。但有时候炸完会后悔，因为炸到了自己人。朋友说你脾气大，但你觉得这叫真实。',
+                emoji: '💥',
+                pattern: 'explosion'
+            },
+            'IMSB': {
+                name: '自我攻击者',
+                colors: ['#7c3aed', '#8b5cf6', '#a78bfa', '#c4b5fd'],
+                accent: '#6d28d9',
+                meme: '"别人说我一句，我复盘一整晚"',
+                description: '你是顶级内耗选手。别人随口一句话，你能复盘一整晚。"他是不是在暗示什么？""我是不是说错了？"你的脑子里有个小剧场，每天都在上演自我审判。别人早就忘了，你还在反复咀嚼。',
+                emoji: '🧘',
+                pattern: 'spiral'
+            },
+            'OH-NO': {
+                name: '焦虑人',
+                colors: ['#a16207', '#ca8a04', '#eab308', '#facc15'],
+                accent: '#854d0e',
+                meme: '"事情还没发生，我已经崩溃三轮了"',
+                description: '你活在最坏的未来里。事情还没发生，你已经预演了所有可能的灾难。发个消息要检查三遍，出门要确认门锁五次。朋友说你"想太多"，但你觉得他们想太少。焦虑是你的常态，平静是你的奢望。',
+                emoji: '😰',
+                pattern: 'wave'
+            },
+            'SHIT': {
+                name: '倒霉蛋',
+                colors: ['#92400e', '#b45309', '#d97706', '#f59e0b'],
+                accent: '#78350f',
+                meme: '"为什么倒霉的总是我？"',
+                description: '你是被命运选中的人——被选中来倒霉的那种。好事轮不到你，坏事从不缺席。走在路上被鸟屎砸，买彩票永远差一个号。你已经习惯了，甚至开始期待下一个倒霉事件什么时候来。',
+                emoji: '💩',
+                pattern: 'cloud'
+            },
+            'OJBK': {
+                name: '无所谓人',
+                colors: ['#6b7280', '#9ca3af', '#d1d5db', '#e5e7eb'],
+                accent: '#4b5563',
+                meme: '"都行，可以，没关系"',
+                description: '你的口头禅是"都行、可以、没关系"。不是没想法，是降低期待。反正说了也没用，不如一开始就无所谓。朋友说你佛系，但你知道那叫放弃抵抗。人生嘛，差不多得了。',
+                emoji: '🤷',
+                pattern: 'circle'
+            },
+            'HHH': {
+                name: '傻乐者',
+                colors: ['#eab308', '#facc15', '#fde047', '#fef08a'],
+                accent: '#ca8a04',
+                meme: '"能笑就笑，想那么多干嘛"',
+                description: '你不是不懂，是懒得想。能笑就笑，能乐就乐。别人在焦虑，你在刷搞笑视频。朋友说你没心没肺，但你觉得这叫幸福。人生苦短，何必为难自己？哈哈哈就完事了。',
+                emoji: '😂',
+                pattern: 'star'
+            },
+            'MONK': {
+                name: '僧人',
+                colors: ['#0d9488', '#14b8a6', '#2dd4bf', '#5eead4'],
+                accent: '#0f766e',
+                meme: '"我不参与，你们卷你们的"',
+                description: '你主动降低欲望，退出内卷。升职加薪？随缘吧。买房买车？再说吧。外人看你通透，其实你只是不想被消耗。你的精神状态已经飞升，肉体还在工位上摸鱼。',
+                emoji: '🧘‍♂️',
+                pattern: 'lotus'
+            },
+            'THAN-K': {
+                name: '感恩者',
+                colors: ['#65a30d', '#84cc16', '#a3e635', '#bef264'],
+                accent: '#4d7c0f',
+                meme: '"别人对我好一点，我能记一辈子"',
+                description: '你是情感记账高手，专门记别人的好。一点善意就能让你开心很久，一句暖心的话能让你感动半天。你容易被感动，也容易满足。这个世界对你来说，还是好人多。',
+                emoji: '🙏',
+                pattern: 'flower'
+            },
+            'MALO': {
+                name: '吗喽',
+                colors: ['#ea580c', '#f97316', '#fb923c', '#fdba74'],
+                accent: '#c2410c',
+                meme: '"不想上班，但必须上"',
+                description: '你是标准的打工人。嘴上说着"不想干了"，身体却诚实地打卡上班。每天在"辞职"和"没钱"之间反复横跳。你的精神已经离职，肉体还在工位上表演。吗喽的人生，不需要解释。',
+                emoji: '🐒',
+                pattern: 'banana'
+            },
+            'POOR': {
+                name: '贫穷者',
+                colors: ['#71717a', '#a1a1aa', '#d4d4d8', '#e4e4e7'],
+                accent: '#52525b',
+                meme: '"钱永远不够，但欲望永远在"',
+                description: '你是省钱达人，会算满减、蹲折扣、比价。但钱永远不够花，因为欲望永远在。购物车里全是"等降价"，收藏夹里全是"等有钱"。你的钱包和你的梦想，永远有不可逾越的距离。',
+                emoji: '💸',
+                pattern: 'wallet'
+            },
+            'DRUNK': {
+                name: '酒鬼型',
+                colors: ['#7c3aed', '#8b5cf6', '#a78bfa', '#c4b5fd'],
+                accent: '#6d28d9',
+                meme: '"开心要喝，不开心更要喝"',
+                description: '酒精是你的情绪缓冲区。开心了喝一杯庆祝，不开心喝一杯消愁。朋友劝你少喝，但你知道有些事清醒了更难受。今晚先醉，明天的事明天再说。',
+                emoji: '🍺',
+                pattern: 'bottle'
+            },
+            'IMFW': {
+                name: '废物感',
+                colors: ['#475569', '#64748b', '#94a3b8', '#cbd5e1'],
+                accent: '#334155',
+                meme: '"我知道该努力，但就是动不了"',
+                description: '你明知道该努力，但就是动不了。计划列了一堆，执行率为零。每天睡前发誓明天要改变，醒来继续躺平。你不是不想好，是不知道怎么好。废物感拉满，但又无可奈何。',
+                emoji: '🛋️',
+                pattern: 'couch'
+            },
+            'DIOR': {
+                name: '屌丝心态',
+                colors: ['#374151', '#4b5563', '#6b7280', '#9ca3af'],
+                accent: '#1f2937',
+                meme: '"一边觉得自己不行，一边幻想逆袭"',
+                description: '你一边觉得自己不行，一边幻想逆袭。白天是社畜，晚上是主角。你的脑子里有无数个逆袭剧本，但现实里还是那个你。梦想还是要有的，万一实现了呢？虽然大概率不会实现。',
+                emoji: '🤡',
+                pattern: 'clown'
+            },
+            'DEAD': {
+                name: '死者',
+                colors: ['#1f2937', '#374151', '#4b5563', '#6b7280'],
+                accent: '#111827',
+                meme: '"没有难过，也没有期待"',
+                description: '你的能量条已经归零。没有难过，也没有期待，对世界失去反应。朋友说你"佛系"，但你知道那叫麻木。活着，但也就只是活着。',
+                emoji: '💀',
+                pattern: 'skull'
+            },
+            'ZZZZ': {
+                name: '装死者',
+                colors: ['#334155', '#475569', '#64748b', '#94a3b8'],
+                accent: '#1e293b',
+                meme: '"只要不面对，问题就不存在"',
+                description: '你是逃避大师。消息不回、问题不管、压力先睡。只要不面对，问题就不存在。你的未读消息有99+，你的待办事项有无数条，但你选择——先睡一觉再说。',
+                emoji: '😴',
+                pattern: 'zzz'
+            },
+            'SEXY': {
+                name: '尤物型',
+                colors: ['#db2777', '#ec4899', '#f472b6', '#f9a8d4'],
+                accent: '#be185d',
+                meme: '"我知道我迷人，你也知道"',
+                description: '你不只是外表好看，是气场迷人。你知道自己吸引人，也敢展示。走在路上回头率高，发个朋友圈点赞多。但你也知道，被喜欢和被理解是两回事。',
+                emoji: '💋',
+                pattern: 'lips'
+            },
+            'BOSS': {
+                name: '领导者',
+                colors: ['#2563eb', '#3b82f6', '#60a5fa', '#93c5fd'],
+                accent: '#1d4ed8',
+                meme: '"听我的，就这么定了"',
+                description: '你是天生控场王。三人出门你定路线，五人聚餐你点菜。朋友习惯了听你的，你也习惯了做决定。但有时候也想，能不能有人替你做一次决定？',
+                emoji: '👑',
+                pattern: 'crown'
+            },
+            'JOKER': {
+                name: '小丑',
+                colors: ['#ea580c', '#f97316', '#fb923c', '#fdba74'],
+                accent: '#c2410c',
+                meme: '"负责搞笑的人，不开心没人发现"',
+                description: '你是气氛组组长，负责搞笑、接梗、暖场。有你在就不会冷场，但你不开心的时候，很少有人发现。大家都觉得你"应该很开心吧"，毕竟你看起来那么快乐。小丑的妆容下，藏着什么表情？',
+                emoji: '🃏',
+                pattern: 'joker'
+            }
+        };
+
+        const dimensions = [
+            { name: '思考深度', key: 'think' },
+            { name: '行动力', key: 'action' },
+            { name: '社交能力', key: 'social' },
+            { name: '情感丰富', key: 'emotion' },
+            { name: '焦虑程度', key: 'anxiety' },
+            { name: '乐观程度', key: 'optimism' },
+            { name: '内耗指数', key: 'internal' },
+            { name: '逃避倾向', key: 'escape' },
+            { name: '金钱观念', key: 'money' },
+            { name: '领导能力', key: 'leader' },
+            { name: '共情能力', key: 'empathy' },
+            { name: '抗压能力', key: 'pressure' },
+            { name: '自律程度', key: 'discipline' },
+            { name: '创造力', key: 'creative' },
+            { name: '幸运值', key: 'luck' }
+        ];
+
+        const allQuestions = [
+            { q: '朋友发来消息"在吗"，你的第一反应是', opts: ['秒回：在的，怎么了？', '装死，等他具体说事', '心里想：借钱免谈', '回个？让他先说'], weights: ['MUM', 'SOLO', 'ATM', 'CTRL'] },
+            { q: '领导/老师布置了一个很难的任务，你', opts: ['立刻开始做计划', '先放着，等deadline再说', '焦虑一整晚然后开始做', '假装没看到'], weights: ['GOGO', 'OJBK', 'OH-NO', 'ZZZZ'] },
+            { q: '深夜睡不着的时候，你通常会', opts: ['刷手机到天亮', '复盘今天说过的蠢话', '想未来焦虑的事', '数羊，虽然没用'], weights: ['HHH', 'IMSB', 'OH-NO', 'MONK'] },
+            { q: '有人请你帮忙，你内心不想帮，但', opts: ['还是帮了，不会拒绝', '找借口推掉', '帮了但心里不爽', '直接说不行'], weights: ['ATM', 'OJBK', 'IMSB', 'FUCK'] },
+            { q: '朋友聚会，你的状态是', opts: ['全场最嗨那个', '安静吃菜偶尔附和', '看手机想回家', '负责照顾所有人'], weights: ['HHH', 'SOLO', 'ZZZZ', 'MUM'] },
+            { q: '看到朋友圈有人晒幸福，你', opts: ['点赞祝福', '划过，内心毫无波澜', '酸了，但点赞', '想：有什么好晒的'], weights: ['THAN-K', 'OJBK', 'POOR', 'CTRL'] },
+            { q: '你买东西的习惯是', opts: ['看中就买，不纠结', '货比三家，研究半天', '加购物车，然后忘了', '等打折，永远在等'], weights: ['GOGO', 'THINK', 'IMFW', 'POOR'] },
+            { q: '遇到不开心的事，你会', opts: ['找朋友倾诉', '自己消化', '发朋友圈暗示', '吃顿好的解决'], weights: ['LOVER', 'SOLO', 'FAKE', 'HHH'] },
+            { q: '你的待办事项列表', opts: ['每天清空，很有成就感', '越积越多，看都不看', '列了但很少完成', '根本不列'], weights: ['BOSS', 'ZZZZ', 'IMFW', 'OJBK'] },
+            { q: '有人当面夸你，你', opts: ['大方接受，谢谢', '不好意思，谦虚否认', '怀疑他有什么目的', '不知道说什么'], weights: ['SEXY', 'THAN-K', 'CTRL', 'IMSB'] },
+            { q: '周末你更想', opts: ['约朋友出去玩', '一个人宅家', '看情况，可能加班', '睡觉，睡到自然醒'], weights: ['HHH', 'SOLO', 'MALO', 'ZZZZ'] },
+            { q: '你觉得自己最大的问题是', opts: ['想太多', '做太少', '太在意别人看法', '没什么问题，挺好的'], weights: ['THINK', 'IMFW', 'IMSB', 'HHH'] },
+            { q: '看到感人的视频/文章，你', opts: ['眼眶湿润', '内心毫无波动', '转发给朋友', '划过，不看这种'], weights: ['LOVER', 'DEAD', 'THAN-K', 'OJBK'] },
+            { q: '你的朋友圈发帖频率是', opts: ['经常发，记录生活', '偶尔发，有大事才发', '只看不发', '设置了三天可见'], weights: ['SEXY', 'OJBK', 'SOLO', 'FAKE'] },
+            { q: '面对选择困难时，你', opts: ['分析利弊，选最优解', '跟着感觉走', '让别人帮你选', '拖着不选'], weights: ['THINK', 'GOGO', 'ATM', 'ZZZZ'] },
+            { q: '你更害怕', opts: ['被人讨厌', '被人看穿', '被人遗忘', '被人期待'], weights: ['IMSB', 'FAKE', 'LOVER', 'MUM'] },
+            { q: '朋友借了你的钱忘了还，你', opts: ['直接提醒', '不好意思要', '暗示他', '算了，当送他了'], weights: ['BOSS', 'IMSB', 'CTRL', 'ATM'] },
+            { q: '你理想的生活状态是', opts: ['事业有成，人生巅峰', '平平淡淡，安稳就好', '自由自在，无拘无束', '躺平，能活着就行'], weights: ['BOSS', 'MONK', 'GOGO', 'OJBK'] },
+            { q: '别人对你好，你会', opts: ['加倍对他好', '觉得不自在', '怀疑他有什么目的', '记在心里很久'], weights: ['THAN-K', 'SOLO', 'CTRL', 'LOVER'] },
+            { q: '你更像是', opts: ['乐观主义者', '悲观主义者', '现实主义者', '虚无主义者'], weights: ['HHH', 'OH-NO', 'THINK', 'DEAD'] },
+            { q: '遇到讨厌的人，你', opts: ['直接表达不满', '表面客气，内心翻白眼', '尽量避开', '装作不认识'], weights: ['FUCK', 'FAKE', 'SOLO', 'ZZZZ'] },
+            { q: '你对未来的态度是', opts: ['充满期待', '有点焦虑', '走一步看一步', '不想未来'], weights: ['HHH', 'OH-NO', 'OJBK', 'DEAD'] },
+            { q: '你更在意', opts: ['别人的评价', '自己的感受', '金钱和物质', '都没那么在意'], weights: ['IMSB', 'SOLO', 'POOR', 'MONK'] },
+            { q: '你的睡眠质量', opts: ['很好，沾枕头就睡', '一般，偶尔失眠', '很差，经常睡不着', '熬夜冠军，睡眠是什么'], weights: ['HHH', 'THINK', 'OH-NO', 'IMFW'] },
+            { q: '你觉得自己的社交状态是', opts: ['社交达人', '选择性社交', '社恐，能躲就躲', '表面社交，内心孤独'], weights: ['HHH', 'CTRL', 'SOLO', 'FAKE'] },
+            { q: '面对压力，你通常会', opts: ['正面解决', '逃避一阵再说', '找人帮忙', '崩溃，然后继续'], weights: ['BOSS', 'ZZZZ', 'ATM', 'IMSB'] },
+            { q: '你更相信', opts: ['命运掌握在自己手里', '一切都是最好的安排', '努力不一定有用', '随便吧，爱咋咋地'], weights: ['BOSS', 'THAN-K', 'DIOR', 'OJBK'] },
+            { q: '如果可以，你想改变自己的', opts: ['性格', '外貌', '经济状况', '不想改变，接受自己'], weights: ['IMSB', 'SEXY', 'POOR', 'MONK'] },
+            { q: '你觉得人生的意义是', opts: ['实现自我价值', '开心快乐就好', '没什么意义，活着就行', '还在寻找中'], weights: ['BOSS', 'HHH', 'DEAD', 'THINK'] },
+            { q: '最后一个问题：你觉得这个测试', opts: ['有点意思', '随便做做', '浪费时间', '希望能扎心一点'], weights: ['HHH', 'OJBK', 'DIOR', 'JOKER'] },
+            { q: '当你独处时，你通常会', opts: ['享受安静时光', '感到孤独寂寞', '刷手机打发时间', '思考人生问题'], weights: ['SOLO', 'LOVER', 'ZZZZ', 'THINK'] },
+            { q: '对于减肥这件事，你的态度是', opts: ['说减就减，立刻行动', '明天开始，永远明天', '减了又胖，胖了又减', '胖着挺好的，不想减'], weights: ['GOGO', 'ZZZZ', 'IMSB', 'OJBK'] },
+            { q: '你更喜欢哪种工作方式', opts: ['独立完成，掌控全局', '团队合作，分工明确', '有人带我做', '能不做就不做'], weights: ['BOSS', 'MUM', 'ATM', 'ZZZZ'] },
+            { q: '当你犯错时，你会', opts: ['立刻承认并改正', '先找借口解释', '内心自责很久', '假装没发生'], weights: ['BOSS', 'FAKE', 'IMSB', 'ZZZZ'] },
+            { q: '你对金钱的态度是', opts: ['努力赚钱，越多越好', '够用就行，不追求', '月光族，及时行乐', '省钱达人，精打细算'], weights: ['POOR', 'MONK', 'HHH', 'POOR'] },
+            { q: '朋友失恋了，你会', opts: ['陪他喝酒骂前任', '理性分析问题所在', '静静听他倾诉', '不知道说什么好'], weights: ['HHH', 'THINK', 'MUM', 'IMSB'] },
+            { q: '你对待承诺的态度是', opts: ['说到做到，绝不食言', '尽量做到，偶尔失信', '看情况，不绝对', '承诺是什么，能吃吗'], weights: ['BOSS', 'THAN-K', 'OJBK', 'DIOR'] },
+            { q: '你更倾向于', opts: ['提前做好所有准备', '临时抱佛脚', '边做边想', '不做准备，随缘'], weights: ['THINK', 'ZZZZ', 'GOGO', 'OJBK'] },
+            { q: '当有人批评你时，你会', opts: ['虚心接受，认真反思', '表面接受，内心不服', '立刻反驳，据理力争', '假装没听到'], weights: ['THAN-K', 'FAKE', 'FUCK', 'ZZZZ'] },
+            { q: '你对社交活动的态度是', opts: ['积极参与，乐在其中', '选择性参加，看心情', '能推就推，不太想去', '表面热情，内心疲惫'], weights: ['HHH', 'CTRL', 'SOLO', 'FAKE'] },
+            { q: '当你感到压力很大时，你会', opts: ['运动发泄', '找人倾诉', '独自消化', '逃避问题'], weights: ['GOGO', 'LOVER', 'SOLO', 'ZZZZ'] },
+            { q: '你对新事物的态度是', opts: ['勇于尝试，乐于接受', '观望一阵再说', '保持怀疑，不太信任', '抗拒改变，维持现状'], weights: ['GOGO', 'THINK', 'CTRL', 'OJBK'] },
+            { q: '你更看重', opts: ['事业成功', '家庭幸福', '个人自由', '内心平静'], weights: ['BOSS', 'MUM', 'GOGO', 'MONK'] },
+            { q: '当你遇到困难时，你首先会', opts: ['自己想办法解决', '寻求他人帮助', '先放一放再说', '抱怨为什么是我'], weights: ['BOSS', 'ATM', 'ZZZZ', 'SHIT'] },
+            { q: '你对爱情的期待是', opts: ['轰轰烈烈，刻骨铭心', '平平淡淡，细水长流', '可有可无，不强求', '害怕受伤，不敢投入'], weights: ['LOVER', 'THAN-K', 'OJBK', 'IMSB'] },
+            { q: '你更擅长', opts: ['表达自己的想法', '倾听他人的心声', '观察分析问题', '执行具体任务'], weights: ['SEXY', 'MUM', 'CTRL', 'GOGO'] },
+            { q: '当你获得成功时，你会', opts: ['大方分享，接受祝贺', '低调处理，不张扬', '担心下次会失败', '觉得只是运气好'], weights: ['HHH', 'SOLO', 'OH-NO', 'SHIT'] },
+            { q: '你对规则的态度是', opts: ['严格遵守，不越雷池', '灵活变通，看情况', '选择性遵守', '规则就是用来打破的'], weights: ['BOSS', 'THINK', 'OJBK', 'FUCK'] },
+            { q: '你更喜欢', opts: ['热闹的城市生活', '安静的乡村生活', '两者兼顾', '无所谓，在哪都行'], weights: ['HHH', 'SOLO', 'CTRL', 'OJBK'] },
+            { q: '当你做决定时，你更依赖', opts: ['理性分析', '直觉感受', '他人建议', '随缘决定'], weights: ['THINK', 'GOGO', 'ATM', 'OJBK'] },
+            { q: '你对健康的态度是', opts: ['非常重视，规律作息', '知道重要，但难坚持', '偶尔关注', '生死有命，富贵在天'], weights: ['BOSS', 'IMSB', 'ZZZZ', 'OJBK'] },
+            { q: '你更容易被什么打动', opts: ['真诚的话语', '实际的行动', '浪漫的惊喜', '很难被打动'], weights: ['LOVER', 'THAN-K', 'SEXY', 'DEAD'] },
+            { q: '当你感到无聊时，你会', opts: ['找点事做', '刷手机消遣', '发呆放空', '享受无聊'], weights: ['GOGO', 'HHH', 'ZZZZ', 'MONK'] },
+            { q: '你对竞争的态度是', opts: ['积极参与，享受过程', '看情况，有把握才参与', '不太喜欢竞争', '能躲就躲'], weights: ['BOSS', 'THINK', 'SOLO', 'ZZZZ'] },
+            { q: '你更相信', opts: ['眼见为实', '直觉判断', '科学依据', '命运安排'], weights: ['THINK', 'CTRL', 'BOSS', 'SHIT'] },
+            { q: '当你被误解时，你会', opts: ['立刻解释清楚', '等时间证明一切', '内心委屈但不说', '无所谓，爱咋咋地'], weights: ['BOSS', 'THAN-K', 'IMSB', 'OJBK'] },
+            { q: '你对陌生人更倾向于', opts: ['主动搭话', '保持礼貌距离', '保持警惕', '能不接触就不接触'], weights: ['HHH', 'THAN-K', 'CTRL', 'SOLO'] },
+            { q: '你更喜欢哪种休闲方式', opts: ['户外运动', '宅家追剧', '社交聚会', '独处思考'], weights: ['GOGO', 'ZZZZ', 'HHH', 'SOLO'] },
+            { q: '当你看到不公平的事，你会', opts: ['挺身而出，主持公道', '暗中帮助，不张扬', '内心不平但不敢说', '事不关己，高高挂起'], weights: ['FUCK', 'CTRL', 'IMSB', 'OJBK'] },
+            { q: '你对自己的评价是', opts: ['自信满满', '还行吧，凑合', '不太满意', '很差劲'], weights: ['SEXY', 'OJBK', 'IMSB', 'DEAD'] },
+            { q: '你更看重朋友身上的', opts: ['真诚可靠', '有趣幽默', '能力出众', '能帮到自己'], weights: ['THAN-K', 'HHH', 'BOSS', 'ATM'] },
+            { q: '当你遇到喜欢的人，你会', opts: ['主动追求', '暗示对方', '默默关注', '不敢行动'], weights: ['GOGO', 'SEXY', 'SOLO', 'IMSB'] },
+            { q: '你对失败的态度是', opts: ['重新振作，继续努力', '总结教训，下次改进', '沮丧很久', '习惯性失败'], weights: ['BOSS', 'THINK', 'OH-NO', 'SHIT'] },
+            { q: '你更倾向于', opts: ['计划好一切再行动', '边做边调整', '跟着感觉走', '不做计划'], weights: ['THINK', 'GOGO', 'HHH', 'ZZZZ'] },
+            { q: '当你收到礼物时，你会', opts: ['开心收下并感谢', '不好意思收', '怀疑对方目的', '觉得应该回礼'], weights: ['THAN-K', 'IMSB', 'CTRL', 'ATM'] },
+            { q: '你对学习的态度是', opts: ['终身学习，不断进步', '需要时再学', '被迫学习', '学习好累，不想学'], weights: ['BOSS', 'THINK', 'MALO', 'ZZZZ'] },
+            { q: '你更喜欢', opts: ['被人关注', '默默无闻', '偶尔被关注', '不想被注意'], weights: ['SEXY', 'SOLO', 'HHH', 'ZZZZ'] },
+            { q: '当你做错事时，你的第一反应是', opts: ['承认错误', '找借口', '怪别人', '假装不知道'], weights: ['THAN-K', 'FAKE', 'FUCK', 'ZZZZ'] },
+            { q: '你对时间的态度是', opts: ['珍惜时间，高效利用', '尽量不浪费时间', '随性而为', '时间多得是'], weights: ['BOSS', 'THINK', 'HHH', 'ZZZZ'] },
+            { q: '你更害怕失去', opts: ['金钱', '健康', '爱情', '面子'], weights: ['POOR', 'HHH', 'LOVER', 'IMSB'] },
+            { q: '当你需要做重要决定时，你会', opts: ['果断决定', '反复权衡', '咨询他人', '拖延不做'], weights: ['BOSS', 'THINK', 'ATM', 'ZZZZ'] },
+            { q: '你对生活的态度是', opts: ['积极乐观', '随遇而安', '得过且过', '悲观消极'], weights: ['HHH', 'OJBK', 'IMFW', 'DEAD'] },
+            { q: '你更喜欢哪种沟通方式', opts: ['直接表达', '委婉暗示', '书面沟通', '避免沟通'], weights: ['BOSS', 'CTRL', 'THINK', 'SOLO'] },
+            { q: '当你感到委屈时，你会', opts: ['说出来', '自己消化', '哭一场', '憋在心里'], weights: ['FUCK', 'SOLO', 'LOVER', 'IMSB'] },
+            { q: '你对别人的成功，你会', opts: ['真心祝福', '表面祝福内心酸', '激励自己努力', '与我无关'], weights: ['THAN-K', 'POOR', 'BOSS', 'OJBK'] },
+            { q: '你更看重', opts: ['过程', '结果', '两者都重要', '都不重要'], weights: ['HHH', 'BOSS', 'THINK', 'DEAD'] },
+            { q: '当你遇到困难选择时，你更倾向于', opts: ['相信自己的判断', '听取他人意见', '抛硬币决定', '不做选择'], weights: ['BOSS', 'ATM', 'SHIT', 'ZZZZ'] },
+            { q: '你对加班的态度是', opts: ['为了事业可以接受', '看情况，有加班费就行', '不太愿意', '坚决反对'], weights: ['MALO', 'POOR', 'SOLO', 'FUCK'] },
+            { q: '你更喜欢', opts: ['热闹的环境', '安静的环境', '两者都可以', '无所谓'], weights: ['HHH', 'SOLO', 'CTRL', 'OJBK'] },
+            { q: '当你被人夸奖时，你会', opts: ['欣然接受', '谦虚否认', '怀疑对方动机', '不知道怎么回应'], weights: ['SEXY', 'THAN-K', 'CTRL', 'IMSB'] },
+            { q: '你对改变的态度是', opts: ['主动求变', '被动接受', '抗拒改变', '害怕改变'], weights: ['GOGO', 'OJBK', 'ZZZZ', 'OH-NO'] },
+            { q: '你更相信', opts: ['付出就有回报', '努力不一定成功', '命运决定一切', '随缘吧'], weights: ['BOSS', 'THINK', 'SHIT', 'OJBK'] },
+            { q: '当你感到焦虑时，你会', opts: ['找方法解决', '转移注意力', '找人倾诉', '更加焦虑'], weights: ['GOGO', 'HHH', 'LOVER', 'OH-NO'] },
+            { q: '你对承诺别人的事，你会', opts: ['一定做到', '尽量做到', '看情况', '经常忘记'], weights: ['BOSS', 'THAN-K', 'OJBK', 'ZZZZ'] },
+            { q: '你更喜欢', opts: ['独处', '小团体', '大群体', '都可以'], weights: ['SOLO', 'CTRL', 'HHH', 'OJBK'] },
+            { q: '当你犯错被指出时，你会', opts: ['虚心接受', '解释原因', '找借口', '恼羞成怒'], weights: ['THAN-K', 'THINK', 'FAKE', 'FUCK'] },
+            { q: '你对社交软件的使用频率是', opts: ['经常在线', '偶尔看看', '很少使用', '基本不用'], weights: ['HHH', 'CTRL', 'SOLO', 'MONK'] },
+            { q: '你更看重', opts: ['外在形象', '内在修养', '经济实力', '社会地位'], weights: ['SEXY', 'THINK', 'POOR', 'BOSS'] },
+            { q: '当你需要帮助时，你会', opts: ['直接开口', '暗示对方', '不好意思开口', '自己扛着'], weights: ['BOSS', 'CTRL', 'IMSB', 'SOLO'] },
+            { q: '你对八卦的态度是', opts: ['很感兴趣', '听听而已', '不太关心', '很反感'], weights: ['WOC', 'CTRL', 'SOLO', 'MONK'] },
+            { q: '你更倾向于', opts: ['冒险尝试', '稳妥行事', '看情况', '能不冒险就不冒险'], weights: ['GOGO', 'THINK', 'OJBK', 'ZZZZ'] },
+            { q: '当你感到孤独时，你会', opts: ['找人聊天', '自己排解', '刷手机', '享受孤独'], weights: ['HHH', 'SOLO', 'ZZZZ', 'MONK'] },
+            { q: '你对过去的遗憾，你会', opts: ['放下向前看', '偶尔想起', '经常后悔', '无法释怀'], weights: ['HHH', 'THINK', 'IMSB', 'OH-NO'] },
+            { q: '你更喜欢', opts: ['被认可', '被理解', '被关心', '被尊重'], weights: ['SEXY', 'LOVER', 'MUM', 'BOSS'] },
+            { q: '当你面对批评时，你会', opts: ['有则改之无则加勉', '表面接受内心不服', '解释澄清', '情绪激动'], weights: ['THAN-K', 'FAKE', 'THINK', 'FUCK'] },
+            { q: '你对旅行的态度是', opts: ['说走就走', '精心规划', '看心情', '懒得动'], weights: ['GOGO', 'THINK', 'HHH', 'ZZZZ'] },
+            { q: '你更相信', opts: ['人性本善', '人性本恶', '看情况', '不关心'], weights: ['THAN-K', 'CTRL', 'THINK', 'OJBK'] },
+            { q: '当你被忽视时，你会', opts: ['主动争取关注', '默默接受', '内心失落', '无所谓'], weights: ['SEXY', 'SOLO', 'LOVER', 'OJBK'] },
+            { q: '你对工作的态度是', opts: ['热爱工作', '为了生活', '被迫工作', '不想工作'], weights: ['BOSS', 'MALO', 'IMFW', 'ZZZZ'] },
+            { q: '你更喜欢', opts: ['早起', '晚睡', '看情况', '作息混乱'], weights: ['BOSS', 'HHH', 'OJBK', 'IMFW'] },
+            { q: '当你遇到困难时，你首先想到的是', opts: ['解决办法', '为什么会这样', '谁能帮我', '放弃算了'], weights: ['GOGO', 'THINK', 'ATM', 'ZZZZ'] },
+            { q: '你对美食的态度是', opts: ['吃货本货', '填饱肚子就行', '偶尔享受', '无所谓'], weights: ['HHH', 'OJBK', 'THAN-K', 'DEAD'] },
+            { q: '你更看重', opts: ['当下快乐', '未来规划', '过去回忆', '都不看重'], weights: ['HHH', 'BOSS', 'LOVER', 'DEAD'] },
+            { q: '当你需要做不喜欢的事时，你会', opts: ['硬着头皮做', '拖延到最后', '找借口不做', '直接拒绝'], weights: ['MALO', 'ZZZZ', 'FAKE', 'FUCK'] },
+            { q: '你对社交礼仪的态度是', opts: ['严格遵守', '尽量遵守', '看情况', '不太在意'], weights: ['BOSS', 'THAN-K', 'OJBK', 'ZZZZ'] },
+            { q: '你更喜欢', opts: ['被人需要', '独立自主', '两者兼顾', '无所谓'], weights: ['MUM', 'SOLO', 'CTRL', 'OJBK'] },
+            { q: '当你感到迷茫时，你会', opts: ['寻找方向', '随波逐流', '寻求帮助', '继续迷茫'], weights: ['THINK', 'OJBK', 'ATM', 'ZZZZ'] },
+            { q: '你对别人的评价，你会', opts: ['很在意', '有点在意', '不太在意', '完全不在意'], weights: ['IMSB', 'THINK', 'OJBK', 'DEAD'] },
+            { q: '你更倾向于', opts: ['表达情感', '隐藏情感', '看情况表达', '没有情感'], weights: ['LOVER', 'SOLO', 'CTRL', 'DEAD'] },
+            { q: '当你获得意外之财时，你会', opts: ['立刻花掉', '存起来', '投资', '捐出去'], weights: ['HHH', 'POOR', 'BOSS', 'THAN-K'] },
+            { q: '你对生活的满意度是', opts: ['非常满意', '比较满意', '一般', '不满意'], weights: ['HHH', 'THAN-K', 'OJBK', 'DEAD'] },
+            { q: '你更喜欢', opts: ['计划内的事', '意外的惊喜', '两者都喜欢', '都无所谓'], weights: ['THINK', 'HHH', 'CTRL', 'OJBK'] },
+            { q: '当你面对选择时，你更倾向于', opts: ['快速决定', '深思熟虑', '让别人决定', '不做选择'], weights: ['GOGO', 'THINK', 'ATM', 'ZZZZ'] },
+            { q: '你对人生的态度是', opts: ['充满希望', '得过且过', '随遇而安', '悲观失望'], weights: ['HHH', 'IMFW', 'OJBK', 'DEAD'] },
+            { q: '你更喜欢哪种音乐', opts: ['摇滚乐', '古典音乐', '流行音乐', '不听音乐'], weights: ['FUCK', 'MONK', 'HHH', 'DEAD'] },
+            { q: '当你看到别人哭泣时，你会', opts: ['上前安慰', '默默关注', '不知所措', '假装没看见'], weights: ['MUM', 'CTRL', 'IMSB', 'ZZZZ'] },
+            { q: '你对风险的态度是', opts: ['敢于冒险', '谨慎评估', '尽量避免', '害怕风险'], weights: ['GOGO', 'THINK', 'ZZZZ', 'OH-NO'] },
+            { q: '你更喜欢哪种电影', opts: ['喜剧片', '动作片', '文艺片', '恐怖片'], weights: ['HHH', 'GOGO', 'THINK', 'FUCK'] },
+            { q: '当你被要求发言时，你会', opts: ['侃侃而谈', '紧张但能说', '简单说几句', '能躲就躲'], weights: ['SEXY', 'IMSB', 'SOLO', 'ZZZZ'] },
+            { q: '你对手机的态度是', opts: ['离不开', '经常用', '偶尔用', '可以不用'], weights: ['HHH', 'CTRL', 'SOLO', 'MONK'] },
+            { q: '你更喜欢哪种天气', opts: ['晴天', '雨天', '阴天', '无所谓'], weights: ['HHH', 'SOLO', 'THINK', 'OJBK'] },
+            { q: '当你收到批评时，你的第一反应是', opts: ['接受并改进', '解释原因', '内心不服', '表面接受'], weights: ['THAN-K', 'THINK', 'FUCK', 'FAKE'] },
+            { q: '你对社交媒体的态度是', opts: ['经常分享', '偶尔看看', '只看不发', '很少使用'], weights: ['SEXY', 'CTRL', 'SOLO', 'MONK'] },
+            { q: '你更喜欢哪种颜色', opts: ['红色', '蓝色', '绿色', '黑白灰'], weights: ['HHH', 'THINK', 'GOGO', 'DEAD'] },
+            { q: '当你感到疲惫时，你会', opts: ['立刻休息', '继续坚持', '抱怨一下', '硬撑着'], weights: ['GOGO', 'BOSS', 'SHIT', 'MALO'] },
+            { q: '你对礼物的态度是', opts: ['期待收到', '无所谓', '不好意思收', '不喜欢收'], weights: ['HHH', 'OJBK', 'IMSB', 'SOLO'] },
+            { q: '你更喜欢哪种运动', opts: ['团队运动', '个人运动', '不运动', '看别人运动'], weights: ['HHH', 'SOLO', 'ZZZZ', 'OJBK'] },
+            { q: '当你被问到隐私问题时，你会', opts: ['如实回答', '敷衍过去', '拒绝回答', '反问对方'], weights: ['THAN-K', 'CTRL', 'SOLO', 'FUCK'] }
+        ];
+
+        let questions = [];
+        let currentQuestion = 0;
+        let answers = [];
+        let startTime;
+        let touchMoved = false;
+
+        function addFastClick(element, handler) {
+            element.addEventListener('click', handler);
+            element.addEventListener('touchstart', function(e) {
+                touchMoved = false;
+            }, { passive: true });
+            element.addEventListener('touchmove', function(e) {
+                touchMoved = true;
+            }, { passive: true });
+            element.addEventListener('touchend', function(e) {
+                if (!touchMoved) {
+                    e.preventDefault();
+                    handler.call(this, e);
+                }
+            });
+        }
+
+        function selectQuestions() {
+            const allTypes = Object.keys(personalityTypes);
+            
+            const typeWeightCount = {};
+            allTypes.forEach(t => typeWeightCount[t] = 0);
+            
+            allQuestions.forEach(q => {
+                q.weights.forEach(w => {
+                    typeWeightCount[w] = (typeWeightCount[w] || 0) + 1;
+                });
+            });
+            
+            const questionsByType = {};
+            allTypes.forEach(t => questionsByType[t] = []);
+            
+            allQuestions.forEach((q, idx) => {
+                q.weights.forEach(w => {
+                    if (!questionsByType[w].includes(idx)) {
+                        questionsByType[w].push(idx);
+                    }
+                });
+            });
+            
+            const selectedIndices = new Set();
+            const typeSelectedCount = {};
+            allTypes.forEach(t => typeSelectedCount[t] = 0);
+            
+            const shuffledTypes = [...allTypes].sort(() => Math.random() - 0.5);
+            
+            shuffledTypes.forEach(type => {
+                const availableQuestions = questionsByType[type].filter(idx => !selectedIndices.has(idx));
+                if (availableQuestions.length > 0) {
+                    const randomIdx = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+                    selectedIndices.add(randomIdx);
+                    allQuestions[randomIdx].weights.forEach(w => {
+                        typeSelectedCount[w] = (typeSelectedCount[w] || 0) + 1;
+                    });
+                }
+            });
+            
+            const remainingQuestions = allQuestions
+                .map((_, idx) => idx)
+                .filter(idx => !selectedIndices.has(idx))
+                .sort(() => Math.random() - 0.5);
+            
+            while (selectedIndices.size < 30 && remainingQuestions.length > 0) {
+                const idx = remainingQuestions.pop();
+                selectedIndices.add(idx);
+            }
+            
+            const finalIndices = [...selectedIndices].sort(() => Math.random() - 0.5);
+            return finalIndices.map(idx => allQuestions[idx]);
+        }
+
+        function startTest() {
+            questions = selectQuestions();
+            
+            document.getElementById('startPage').classList.remove('active');
+            document.getElementById('questionPage').classList.add('active');
+            document.getElementById('progressContainer').style.display = 'block';
+            
+            currentQuestion = 0;
+            answers = [];
+            startTime = Date.now();
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('totalQ').textContent = questions.length;
+            document.getElementById('questionText').textContent = q.q;
+            
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            const backBtn = document.getElementById('backBtn');
+            backBtn.style.display = currentQuestion > 0 ? 'block' : 'none';
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            q.opts.forEach((opt, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt;
+                div.setAttribute('role', 'button');
+                div.setAttribute('tabindex', '0');
+                
+                if (answers[currentQuestion] === index) {
+                    div.classList.add('selected');
+                }
+                
+                addFastClick(div, () => selectOption(index));
+                container.appendChild(div);
+            });
+        }
+
+        function goBack() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function selectOption(index) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[index].classList.add('selected');
+            
+            if (answers.length > currentQuestion) {
+                answers[currentQuestion] = index;
+            } else {
+                answers.push(index);
+            }
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 200);
+        }
+
+        function showResult() {
+            document.getElementById('loadingOverlay').classList.add('show');
+            
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.remove('show');
+                document.getElementById('questionPage').classList.remove('active');
+                document.getElementById('resultPage').classList.add('active');
+                document.getElementById('progressContainer').style.display = 'none';
+                
+                calculateResult();
+            }, 1500);
+        }
+
+        function calculateResult() {
+            const types = Object.keys(personalityTypes);
+            
+            let baseScore = {};
+            types.forEach(t => baseScore[t] = 0);
+            
+            answers.forEach((ans, idx) => {
+                const question = questions[idx];
+                if (question.weights && question.weights[ans]) {
+                    baseScore[question.weights[ans]] += 1;
+                }
+            });
+            
+            const sortedTypes = Object.keys(baseScore).sort((a, b) => baseScore[b] - baseScore[a]);
+            const maxType = sortedTypes[0];
+            const maxScore = baseScore[maxType];
+            const totalQuestions = questions.length;
+            
+            const result = personalityTypes[maxType];
+            const matchPercent = Math.min(98, Math.max(60, Math.round((maxScore / totalQuestions) * 100 + 40)));
+            
+            document.getElementById('resultCode').textContent = maxType;
+            document.getElementById('resultCode').style.color = result.accent;
+            document.getElementById('resultName').textContent = result.name;
+            document.getElementById('resultMeme').textContent = result.meme;
+            document.getElementById('resultDescription').textContent = result.description;
+            document.getElementById('resultMatch').textContent = matchPercent;
+            
+            const dimensionScores = calculateDimensionScores();
+            
+            const barsContainer = document.getElementById('dimensionBars');
+            barsContainer.innerHTML = dimensions.map(dim => {
+                const score = Math.round(dimensionScores[dim.key]);
+                return `
+                    <div class="dimension-bar">
+                        <div class="dimension-label">
+                            <span>${dim.name}</span>
+                            <span>${score}%</span>
+                        </div>
+                        <div class="dimension-track">
+                            <div class="dimension-fill" style="width: ${score}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            drawPersonalityImage(maxType, result);
+        }
+
+        function calculateDimensionScores() {
+            const scores = {
+                think: 50, action: 50, social: 50, emotion: 50,
+                anxiety: 50, optimism: 50, internal: 50, escape: 50,
+                money: 50, leader: 50, empathy: 50, pressure: 50,
+                discipline: 50, creative: 50, luck: 50
+            };
+
+            const typeToDimension = {
+                'THINK': { dim: 'think', values: [15, 5, 0, -5] },
+                'GOGO': { dim: 'action', values: [15, 10, 0, -10] },
+                'HHH': { dim: 'social', values: [15, 10, 0, -10] },
+                'LOVER': { dim: 'emotion', values: [15, 10, 5, 0] },
+                'OH-NO': { dim: 'anxiety', values: [15, 10, 5, 0] },
+                'IMSB': { dim: 'internal', values: [15, 10, 5, 0] },
+                'ZZZZ': { dim: 'escape', values: [15, 10, 5, 0] },
+                'POOR': { dim: 'money', values: [15, 10, 5, 0] },
+                'BOSS': { dim: 'leader', values: [15, 10, 5, 0] },
+                'MUM': { dim: 'empathy', values: [15, 10, 5, 0] },
+                'ATM': { dim: 'empathy', values: [10, 5, 0, -5] },
+                'CTRL': { dim: 'pressure', values: [10, 5, 0, -5] },
+                'MALO': { dim: 'discipline', values: [5, 0, -5, -10] },
+                'SEXY': { dim: 'creative', values: [10, 5, 0, 0] },
+                'SOLO': { dim: 'social', values: [-5, 0, 5, 10] },
+                'FAKE': { dim: 'internal', values: [5, 10, 0, -5] },
+                'OJBK': { dim: 'optimism', values: [0, 5, 10, 5] },
+                'THAN-K': { dim: 'empathy', values: [10, 5, 0, 0] },
+                'DEAD': { dim: 'optimism', values: [-10, -5, 0, 5] },
+                'JOKER': { dim: 'creative', values: [15, 5, 0, 0] },
+                'FUCK': { dim: 'pressure', values: [10, 5, 0, -5] },
+                'DIOR': { dim: 'optimism', values: [-5, 0, 5, 10] },
+                'SHIT': { dim: 'anxiety', values: [10, 5, 0, 0] },
+                'WOC': { dim: 'social', values: [10, 5, 0, 0] },
+                'MONK': { dim: 'internal', values: [-5, 0, 5, 10] },
+                'IMFW': { dim: 'discipline', values: [-5, 0, 5, 10] }
+            };
+
+            answers.forEach((ans, idx) => {
+                const question = questions[idx];
+                if (question && question.weights && question.weights[ans]) {
+                    const type = question.weights[ans];
+                    const mapping = typeToDimension[type];
+                    if (mapping) {
+                        const change = mapping.values[ans];
+                        scores[mapping.dim] = Math.max(5, Math.min(95, scores[mapping.dim] + change));
+                    }
+                }
+            });
+
+            scores.luck = 30 + Math.floor(Math.random() * 40);
+
+            return scores;
+        }
+
+        function drawPersonalityImage(type, result) {
+            const canvas = document.getElementById('resultCanvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const centerX = w / 2;
+            const centerY = h / 2;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            drawGeometricBackground(ctx, result.colors, w, h);
+
+            ctx.save();
+            ctx.translate(centerX, centerY - 10);
+            
+            drawGeometricCharacter(ctx, type, result.colors);
+            
+            ctx.restore();
+
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = result.accent;
+            ctx.textAlign = 'center';
+            ctx.fillText(type, centerX, centerY + 85);
+
+            ctx.font = '11px Arial';
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.fillText('SBTI · 仅供娱乐', centerX, h - 12);
+        }
+
+        function drawGeometricBackground(ctx, colors, w, h) {
+            const bgGradient = ctx.createLinearGradient(0, 0, w, h);
+            bgGradient.addColorStop(0, '#f8fafc');
+            bgGradient.addColorStop(1, '#e2e8f0');
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, w, h);
+
+            for (let i = 0; i < 20; i++) {
+                ctx.beginPath();
+                ctx.fillStyle = colors[i % 4] + '15';
+                const x = (i * 37) % w;
+                const y = (i * 53) % h;
+                const size = 30 + (i * 7) % 50;
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawGeometricCharacter(ctx, type, colors) {
+            const skinColor = '#fce7d6';
+            const hairColor = '#3d3d3d';
+            const shirtColor = colors[0];
+            const shirtDark = colors[1];
+            
+            ctx.save();
+            
+            switch(type) {
+                case 'THINK':
+                    drawThinker(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'GOGO':
+                    drawGogo(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'CTRL':
+                    drawCtrl(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'SOLO':
+                    drawSolo(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'LOVER':
+                    drawLover(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'FAKE':
+                    drawFake(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'MUM':
+                    drawMum(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'ATM':
+                    drawAtm(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'WOC':
+                    drawWoc(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'FUCK':
+                    drawFuck(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'IMSB':
+                    drawImsb(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'OH-NO':
+                    drawOhNo(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'SHIT':
+                    drawShit(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'OJBK':
+                    drawOjbk(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'HHH':
+                    drawHhh(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'MONK':
+                    drawMonk(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'THAN-K':
+                    drawThank(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'MALO':
+                    drawMalo(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'POOR':
+                    drawPoor(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'DRUNK':
+                    drawDrunk(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'IMFW':
+                    drawImfw(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'DIOR':
+                    drawDior(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'DEAD':
+                    drawDead(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'ZZZZ':
+                    drawZzzz(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'SEXY':
+                    drawSexy(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'BOSS':
+                    drawBoss(ctx, colors, skinColor, hairColor);
+                    break;
+                case 'JOKER':
+                    drawJoker(ctx, colors, skinColor, hairColor);
+                    break;
+                default:
+                    drawDefaultChar(ctx, colors, skinColor, hairColor);
+            }
+            
+            ctx.restore();
+        }
+
+        function drawBaseHead(ctx, skinColor) {
+            ctx.beginPath();
+            ctx.moveTo(-35, -45);
+            ctx.lineTo(35, -45);
+            ctx.lineTo(40, -20);
+            ctx.lineTo(35, 25);
+            ctx.lineTo(0, 40);
+            ctx.lineTo(-35, 25);
+            ctx.lineTo(-40, -20);
+            ctx.closePath();
+            ctx.fillStyle = skinColor;
+            ctx.fill();
+            ctx.strokeStyle = '#d4a574';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function drawBaseBody(ctx, shirtColor, shirtDark) {
+            ctx.beginPath();
+            ctx.moveTo(-30, 35);
+            ctx.lineTo(30, 35);
+            ctx.lineTo(45, 90);
+            ctx.lineTo(-45, 90);
+            ctx.closePath();
+            ctx.fillStyle = shirtColor;
+            ctx.fill();
+            ctx.strokeStyle = shirtDark;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = shirtDark + '40';
+            ctx.beginPath();
+            ctx.moveTo(-5, 35);
+            ctx.lineTo(5, 35);
+            ctx.lineTo(8, 60);
+            ctx.lineTo(-8, 60);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawEyes(ctx, eyeType = 'normal') {
+            if (eyeType === 'normal') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-18, -15, 14, 16, 3);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.roundRect(4, -15, 14, 16, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#3d3d3d';
+                ctx.beginPath();
+                ctx.arc(-11, -7, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(11, -7, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-9, -9, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(13, -9, 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (eyeType === 'glasses') {
+                ctx.strokeStyle = '#3d82f6';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-22, -20, 20, 18, 5);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.roundRect(2, -20, 20, 18, 5);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(-2, -11);
+                ctx.lineTo(2, -11);
+                ctx.stroke();
+
+                ctx.fillStyle = '#3d3d3d';
+                ctx.beginPath();
+                ctx.arc(-12, -11, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(12, -11, 4, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (eyeType === 'closed') {
+                ctx.strokeStyle = '#3d3d3d';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-20, -8);
+                ctx.lineTo(-8, -12);
+                ctx.moveTo(8, -12);
+                ctx.lineTo(20, -8);
+                ctx.stroke();
+            } else if (eyeType === 'angry') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-18, -15, 14, 16, 3);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.roundRect(4, -15, 14, 16, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#3d3d3d';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-22, -18);
+                ctx.lineTo(-10, -14);
+                ctx.moveTo(10, -14);
+                ctx.lineTo(22, -18);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(-11, -7, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(11, -7, 5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (eyeType === 'sad') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-18, -15, 14, 16, 3);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.roundRect(4, -15, 14, 16, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#3d82f6';
+                ctx.beginPath();
+                ctx.arc(-11, -5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(11, -5, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#93c5fd';
+                ctx.beginPath();
+                ctx.ellipse(-11, -2, 3, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(11, -2, 3, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (eyeType === 'heart') {
+                ctx.fillStyle = '#ec4899';
+                ctx.font = '12px Arial';
+                ctx.fillText('♥', -16, -3);
+                ctx.fillText('♥', 6, -3);
+            } else if (eyeType === 'star') {
+                ctx.fillStyle = '#eab308';
+                ctx.font = '14px Arial';
+                ctx.fillText('★', -17, -3);
+                ctx.fillText('★', 5, -3);
+            } else if (eyeType === 'x') {
+                ctx.strokeStyle = '#3d3d3d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-20, -18);
+                ctx.lineTo(-8, -6);
+                ctx.moveTo(-8, -18);
+                ctx.lineTo(-20, -6);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(8, -18);
+                ctx.lineTo(20, -6);
+                ctx.moveTo(20, -18);
+                ctx.lineTo(8, -6);
+                ctx.stroke();
+            } else if (eyeType === 'half') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-18, -15, 14, 16, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#3d3d3d';
+                ctx.beginPath();
+                ctx.arc(-11, -7, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#3d3d3d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(4, -15);
+                ctx.lineTo(18, -15);
+                ctx.lineTo(18, 1);
+                ctx.lineTo(4, 1);
+                ctx.closePath();
+                ctx.stroke();
+            } else if (eyeType === 'wide') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-20, -18, 18, 20, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.roundRect(2, -18, 18, 20, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#3d3d3d';
+                ctx.beginPath();
+                ctx.arc(-11, -8, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(11, -8, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-9, -10, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(13, -10, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (eyeType === 'shock') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-12, -8, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(12, -8, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#3d3d3d';
+                ctx.beginPath();
+                ctx.arc(-12, -8, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(12, -8, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-10, -10, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(14, -10, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawMouth(ctx, mouthType = 'smile') {
+            ctx.strokeStyle = '#c97c5d';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+
+            if (mouthType === 'smile') {
+                ctx.beginPath();
+                ctx.arc(0, 8, 12, 0.2, Math.PI - 0.2);
+                ctx.stroke();
+            } else if (mouthType === 'open') {
+                ctx.fillStyle = '#c97c5d';
+                ctx.beginPath();
+                ctx.ellipse(0, 12, 8, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (mouthType === 'line') {
+                ctx.beginPath();
+                ctx.moveTo(-10, 12);
+                ctx.lineTo(10, 12);
+                ctx.stroke();
+            } else if (mouthType === 'sad') {
+                ctx.beginPath();
+                ctx.arc(0, 20, 12, Math.PI + 0.3, -0.3);
+                ctx.stroke();
+            } else if (mouthType === 'shock') {
+                ctx.fillStyle = '#c97c5d';
+                ctx.beginPath();
+                ctx.arc(0, 12, 6, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (mouthType === 'teeth') {
+                ctx.fillStyle = '#c97c5d';
+                ctx.beginPath();
+                ctx.moveTo(-8, 8);
+                ctx.quadraticCurveTo(0, 18, 8, 8);
+                ctx.lineTo(6, 14);
+                ctx.lineTo(-6, 14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.rect(-5, 8, 10, 5);
+                ctx.fill();
+            } else if (mouthType === 'tongue') {
+                ctx.fillStyle = '#c97c5d';
+                ctx.beginPath();
+                ctx.arc(0, 10, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ec4899';
+                ctx.beginPath();
+                ctx.ellipse(0, 15, 5, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (mouthType === 'warm') {
+                ctx.strokeStyle = '#c97c5d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 10, 14, 0.15, Math.PI - 0.15);
+                ctx.stroke();
+                ctx.fillStyle = '#fce7d6';
+                ctx.beginPath();
+                ctx.arc(0, 10, 12, 0.2, Math.PI - 0.2);
+                ctx.fill();
+            } else if (mouthType === 'confident') {
+                ctx.strokeStyle = '#c97c5d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-8, 10);
+                ctx.quadraticCurveTo(0, 18, 8, 10);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.moveTo(-6, 11);
+                ctx.lineTo(0, 16);
+                ctx.lineTo(6, 11);
+                ctx.closePath();
+                ctx.fill();
+            } else if (mouthType === 'big_smile') {
+                ctx.fillStyle = '#c97c5d';
+                ctx.beginPath();
+                ctx.arc(0, 10, 14, 0, Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, 10, 10, 0.2, Math.PI - 0.2);
+                ctx.fill();
+                ctx.strokeStyle = '#c97c5d';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 4; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(-6 + i * 4, 13);
+                    ctx.lineTo(-4 + i * 4, 17);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawHair(ctx, hairColor, style = 'normal') {
+            ctx.fillStyle = hairColor;
+
+            if (style === 'normal') {
+                ctx.beginPath();
+                ctx.moveTo(-38, -35);
+                ctx.lineTo(-42, -55);
+                ctx.lineTo(-20, -50);
+                ctx.lineTo(0, -58);
+                ctx.lineTo(20, -50);
+                ctx.lineTo(42, -55);
+                ctx.lineTo(38, -35);
+                ctx.closePath();
+                ctx.fill();
+            } else if (style === 'short') {
+                ctx.beginPath();
+                ctx.moveTo(-38, -38);
+                ctx.lineTo(-40, -52);
+                ctx.lineTo(-15, -48);
+                ctx.lineTo(0, -52);
+                ctx.lineTo(15, -48);
+                ctx.lineTo(40, -52);
+                ctx.lineTo(38, -38);
+                ctx.closePath();
+                ctx.fill();
+            } else if (style === 'long') {
+                ctx.beginPath();
+                ctx.moveTo(-38, -35);
+                ctx.lineTo(-43, -58);
+                ctx.lineTo(-20, -52);
+                ctx.lineTo(0, -60);
+                ctx.lineTo(20, -52);
+                ctx.lineTo(43, -58);
+                ctx.lineTo(38, -35);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(-38, -30);
+                ctx.lineTo(-45, 10);
+                ctx.lineTo(-35, 15);
+                ctx.lineTo(-32, -25);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(38, -30);
+                ctx.lineTo(45, 10);
+                ctx.lineTo(35, 15);
+                ctx.lineTo(32, -25);
+                ctx.closePath();
+                ctx.fill();
+            } else if (style === 'ponytail') {
+                ctx.beginPath();
+                ctx.moveTo(-38, -35);
+                ctx.lineTo(-42, -52);
+                ctx.lineTo(-15, -47);
+                ctx.lineTo(0, -53);
+                ctx.lineTo(15, -47);
+                ctx.lineTo(42, -52);
+                ctx.lineTo(38, -35);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(35, -40);
+                ctx.lineTo(55, -35);
+                ctx.lineTo(58, 5);
+                ctx.lineTo(45, 0);
+                ctx.lineTo(38, -30);
+                ctx.closePath();
+                ctx.fill();
+            } else if (style === 'bald') {
+                ctx.beginPath();
+                ctx.ellipse(0, -42, 38, 12, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (style === 'messy') {
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI - Math.PI/2;
+                    const r1 = 35;
+                    const r2 = 48 + (i % 3) * 8;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(angle - 0.2) * r1, -40 + Math.sin(angle - 0.2) * 15);
+                    ctx.lineTo(Math.cos(angle) * r2, -45 + Math.sin(angle) * 20);
+                    ctx.lineTo(Math.cos(angle + 0.2) * r1, -40 + Math.sin(angle + 0.2) * 15);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawAccessories(ctx, type, colors) {
+            switch(type) {
+                case 'book':
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(-15, 5, 30, 22);
+                    ctx.fillStyle = '#1d4ed8';
+                    ctx.fillRect(-15, 5, 4, 22);
+                    ctx.strokeStyle = '#1e40af';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(-15, 5, 30, 22);
+                    ctx.strokeStyle = '#93c5fd';
+                    for (let i = 0; i < 4; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(-8, 10 + i * 5);
+                        ctx.lineTo(12, 10 + i * 5);
+                        ctx.stroke();
+                    }
+                    break;
+                    
+                case 'rocket':
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -70);
+                    ctx.lineTo(-12, -45);
+                    ctx.lineTo(12, -45);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.moveTo(-12, -45);
+                    ctx.lineTo(-8, -30);
+                    ctx.lineTo(8, -30);
+                    ctx.lineTo(12, -45);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.moveTo(-8, -30);
+                    ctx.lineTo(-5, -15);
+                    ctx.lineTo(5, -15);
+                    ctx.lineTo(8, -30);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.moveTo(-5, -15);
+                    ctx.lineTo(0, 0);
+                    ctx.lineTo(5, -15);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(-12, -45);
+                    ctx.lineTo(-18, -55);
+                    ctx.lineTo(-8, -42);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(12, -45);
+                    ctx.lineTo(18, -55);
+                    ctx.lineTo(8, -42);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                    
+                case 'magnifier':
+                    ctx.strokeStyle = '#8b5cf6';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(15, -25, 18, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(28, -12);
+                    ctx.lineTo(40, 0);
+                    ctx.stroke();
+                    ctx.fillStyle = '#8b5cf6' + '20';
+                    ctx.beginPath();
+                    ctx.arc(15, -25, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'moon':
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(30, -50, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.beginPath();
+                    ctx.arc(36, -54, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    for (let i = 0; i < 5; i++) {
+                        ctx.fillStyle = '#fcd34d' + '40';
+                        ctx.beginPath();
+                        ctx.arc(25 + (i * 3), -48 + (i % 2) * 5, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    break;
+                    
+                case 'heart_item':
+                    ctx.fillStyle = '#ec4899';
+                    ctx.font = '28px Arial';
+                    ctx.fillText('💗', -12, -55);
+                    break;
+                    
+                case 'mask':
+                    ctx.fillStyle = '#fbbf24' + '80';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -5, 42, 35, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.globalAlpha = 0.9;
+                    ctx.beginPath();
+                    ctx.moveTo(-15, -10);
+                    ctx.lineTo(15, -10);
+                    ctx.lineTo(10, 10);
+                    ctx.lineTo(-10, 10);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+                    
+                case 'baby':
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.beginPath();
+                    ctx.ellipse(35, 0, 15, 18, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fce7d6';
+                    ctx.beginPath();
+                    ctx.arc(38, -3, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#3d3d3d';
+                    ctx.beginPath();
+                    ctx.arc(35, -5, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(41, -5, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#c97c5d';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(38, 2, 3, 0, Math.PI);
+                    ctx.stroke();
+                    break;
+                    
+                case 'money':
+                    ctx.fillStyle = '#22c55e';
+                    ctx.beginPath();
+                    ctx.roundRect(-18, 0, 36, 24, 4);
+                    ctx.fill();
+                    ctx.fillStyle = '#16a34a';
+                    ctx.font = 'bold 18px Arial';
+                    ctx.fillText('¥', -5, 18);
+                    ctx.strokeStyle = '#15803d';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(-18, 0, 36, 24);
+                    for (let i = 0; i < 3; i++) {
+                        ctx.save();
+                        ctx.translate(-10 + i * 10, 12);
+                        ctx.rotate(Math.PI / 4);
+                        ctx.strokeRect(-2, -8, 4, 16);
+                        ctx.restore();
+                    }
+                    break;
+                    
+                case 'exclamation':
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.font = 'bold 36px Arial';
+                    ctx.fillText('!', -5, -65);
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
+                        const r = 28;
+                        ctx.beginPath();
+                        ctx.moveTo(Math.cos(angle) * r, -75 + Math.sin(angle) * r);
+                        ctx.lineTo(Math.cos(angle) * (r + 8), -75 + Math.sin(angle) * (r + 8));
+                        ctx.stroke();
+                    }
+                    break;
+                    
+                case 'lightning':
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.moveTo(5, -70);
+                    ctx.lineTo(-8, -50);
+                    ctx.lineTo(2, -50);
+                    ctx.lineTo(-5, -30);
+                    ctx.lineTo(12, -48);
+                    ctx.lineTo(2, -48);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                    
+                case 'explosion':
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    for (let i = 0; i < 12; i++) {
+                        const angle = (i / 12) * Math.PI * 2;
+                        const r1 = 15;
+                        const r2 = i % 2 === 0 ? 30 : 20;
+                        if (i === 0) ctx.moveTo(Math.cos(angle) * r1, -65 + Math.sin(angle) * r1);
+                        else ctx.lineTo(Math.cos(angle) * r1, -65 + Math.sin(angle) * r1);
+                        ctx.lineTo(Math.cos(angle + Math.PI/12) * r2, -65 + Math.sin(angle + Math.PI/12) * r2);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = 'bold 20px Arial';
+                    ctx.fillText('💥', -12, -57);
+                    break;
+                    
+                case 'spiral':
+                    ctx.strokeStyle = '#7c3aed';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i < 360; i += 10) {
+                        const angle = (i / 180) * Math.PI;
+                        const r = 5 + i * 0.08;
+                        const x = Math.cos(angle) * r;
+                        const y = -60 + Math.sin(angle) * r;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                    break;
+                    
+                case 'wave':
+                    ctx.strokeStyle = '#eab308';
+                    ctx.lineWidth = 2;
+                    for (let j = 0; j < 3; j++) {
+                        ctx.beginPath();
+                        ctx.moveTo(-30, -68 + j * 8);
+                        for (let x = -30; x <= 30; x += 5) {
+                            ctx.lineTo(x, -68 + j * 8 + Math.sin(x * 0.15) * 4);
+                        }
+                        ctx.stroke();
+                    }
+                    break;
+                    
+                case 'cloud':
+                    ctx.fillStyle = '#9ca3af';
+                    ctx.beginPath();
+                    ctx.arc(-15, -62, 12, 0, Math.PI * 2);
+                    ctx.arc(5, -68, 15, 0, Math.PI * 2);
+                    ctx.arc(20, -62, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#6b7280';
+                    ctx.font = '14px Arial';
+                    ctx.fillText('💧', -5, -56);
+                    break;
+                    
+                case 'star_item':
+                    ctx.fillStyle = '#eab308';
+                    ctx.font = '26px Arial';
+                    ctx.fillText('⭐', -8, -58);
+                    break;
+                    
+                case 'lotus':
+                    ctx.fillStyle = '#14b8a6';
+                    for (let i = 0; i < 5; i++) {
+                        const angle = (i / 5) * Math.PI - Math.PI / 2;
+                        ctx.save();
+                        ctx.translate(Math.cos(angle) * 25, -50 + Math.sin(angle) * 15);
+                        ctx.rotate(angle + Math.PI / 2);
+                        ctx.beginPath();
+                        ctx.ellipse(0, -8, 6, 14, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(0, -48, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'flower':
+                    ctx.fillStyle = '#84cc16';
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (i / 6) * Math.PI * 2;
+                        ctx.beginPath();
+                        ctx.ellipse(
+                            Math.cos(angle) * 18,
+                            -55 + Math.sin(angle) * 10,
+                            8, 12,
+                            angle, 0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.arc(0, -52, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'banana':
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.moveTo(25, -65);
+                    ctx.quadraticCurveTo(45, -50, 40, -25);
+                    ctx.quadraticCurveTo(38, -20, 35, -23);
+                    ctx.quadraticCurveTo(40, -45, 22, -58);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#1f2937';
+                    ctx.beginPath();
+                    ctx.moveTo(25, -65);
+                    ctx.lineTo(22, -72);
+                    ctx.strokeStyle = '#1f2937';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    break;
+                    
+                case 'wallet':
+                    ctx.fillStyle = '#71717a';
+                    ctx.beginPath();
+                    ctx.roundRect(-15, 5, 35, 25, 4);
+                    ctx.fill();
+                    ctx.fillStyle = '#52525b';
+                    ctx.beginPath();
+                    ctx.roundRect(10, 12, 12, 10, 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#a1a1aa';
+                    ctx.font = '10px Arial';
+                    ctx.fillText('$', -8, 22);
+                    break;
+                    
+                case 'bottle':
+                    ctx.fillStyle = '#7c3aed';
+                    ctx.beginPath();
+                    ctx.roundRect(-6, -55, 12, 8, 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.roundRect(-10, -47, 20, 35, 4);
+                    ctx.fill();
+                    ctx.fillStyle = '#ddd6fe';
+                    ctx.fillRect(-8, -30, 16, 15);
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(0, -10, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'couch':
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    ctx.roundRect(-40, 50, 80, 35, 8);
+                    ctx.fill();
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.beginPath();
+                    ctx.roundRect(-35, 42, 70, 20, 5);
+                    ctx.fill();
+                    break;
+                    
+                case 'clown_nose':
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(0, 8, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.beginPath();
+                    ctx.arc(-3, 5, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'skull':
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, -5, 30, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#3d3d3d';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.fillStyle = '#3d3d3d';
+                    ctx.beginPath();
+                    ctx.arc(-10, -12, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(10, -12, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#3d3d3d';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-8, 10);
+                    ctx.lineTo(8, 10);
+                    ctx.stroke();
+                    for (let i = 0; i < 3; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(-6 + i * 6, 14);
+                        ctx.lineTo(-4 + i * 6, 20);
+                        ctx.stroke();
+                    }
+                    break;
+                    
+                case 'zzz_item':
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '12px Arial';
+                    ctx.fillText('Z', 25, -55);
+                    ctx.font = '16px Arial';
+                    ctx.fillText('z', 35, -65);
+                    ctx.font = '20px Arial';
+                    ctx.fillText('z', 48, -75);
+                    break;
+                    
+                case 'lips_item':
+                    ctx.fillStyle = '#ec4899';
+                    ctx.font = '22px Arial';
+                    ctx.fillText('💋', -10, -58);
+                    break;
+                    
+                case 'crown':
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.moveTo(-25, -50);
+                    ctx.lineTo(-15, -70);
+                    ctx.lineTo(0, -55);
+                    ctx.lineTo(15, -70);
+                    ctx.lineTo(25, -50);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(-15, -63, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(0, -55, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(15, -63, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'joker_hat':
+                    ctx.fillStyle = '#ea580c';
+                    ctx.beginPath();
+                    ctx.moveTo(-30, -48);
+                    ctx.lineTo(-35, -75);
+                    ctx.lineTo(0, -60);
+                    ctx.lineTo(35, -75);
+                    ctx.lineTo(30, -48);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-20, -62, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(20, -62, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'ruler':
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.save();
+                    ctx.translate(30, 10);
+                    ctx.rotate(Math.PI / 6);
+                    ctx.beginPath();
+                    ctx.roundRect(-5, -35, 10, 70, 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    for (let i = 0; i < 7; i++) {
+                        ctx.fillRect(-3, -30 + i * 10, 6, i % 2 === 0 ? 6 : 4);
+                    }
+                    ctx.restore();
+                    break;
+                    
+                case 'coffee':
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.roundRect(-10, 5, 20, 25, 3);
+                    ctx.fill();
+                    ctx.fillStyle = '#92400e';
+                    ctx.beginPath();
+                    ctx.roundRect(-8, 10, 16, 17, 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(10, 15, 6, -Math.PI/2, Math.PI/2);
+                    ctx.stroke();
+                    ctx.fillStyle = '#d4d4d8' + '60';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 15, 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'phone':
+                    ctx.fillStyle = '#3d3d3d';
+                    ctx.beginPath();
+                    ctx.roundRect(-10, 0, 20, 38, 4);
+                    ctx.fill();
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.beginPath();
+                    ctx.roundRect(-7, 4, 14, 26, 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.roundRect(-3, 33, 6, 3, 1);
+                    ctx.fill();
+                    break;
+                    
+                case 'clock':
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(30, -40, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#3d3d3d';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.fillStyle = '#3d3d3d';
+                    ctx.beginPath();
+                    ctx.moveTo(30, -40);
+                    ctx.lineTo(30, -50);
+                    ctx.lineTo(38, -40);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(30, -40);
+                    ctx.lineTo(38, -35);
+                    ctx.stroke();
+                    for (let i = 0; i < 12; i++) {
+                        const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                        ctx.beginPath();
+                        ctx.arc(
+                            30 + Math.cos(angle) * 14,
+                            -40 + Math.sin(angle) * 14,
+                            1.5, 0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    break;
+                    
+                case 'sweat':
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.beginPath();
+                    ctx.moveTo(35, -20);
+                    ctx.quadraticCurveTo(42, -25, 40, -15);
+                    ctx.quadraticCurveTo(38, -10, 35, -15);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(40, -5);
+                    ctx.quadraticCurveTo(46, -10, 44, 0);
+                    ctx.quadraticCurveTo(42, 5, 39, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                    
+                case 'tear':
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.beginPath();
+                    ctx.moveTo(28, 5);
+                    ctx.quadraticCurveTo(32, 0, 30, -5);
+                    ctx.quadraticCurveTo(28, 0, 28, 5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(34, 10);
+                    ctx.quadraticCurveTo(38, 5, 36, 0);
+                    ctx.quadraticCurveTo(34, 5, 34, 10);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                    
+                case 'question':
+                    ctx.fillStyle = '#a16207';
+                    ctx.font = 'bold 32px Arial';
+                    ctx.fillText('?', -8, -60);
+                    break;
+                    
+                case 'crack':
+                    ctx.strokeStyle = '#92400e';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -30);
+                    ctx.lineTo(-8, -15);
+                    ctx.lineTo(5, -5);
+                    ctx.lineTo(-3, 8);
+                    ctx.lineTo(8, 18);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(-8, -15);
+                    ctx.lineTo(-15, -8);
+                    ctx.moveTo(5, -5);
+                    ctx.lineTo(12, 2);
+                    ctx.stroke();
+                    break;
+                    
+                case 'shrug':
+                    ctx.strokeStyle = '#c97c5d';
+                    ctx.lineWidth = 3;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-45, 20);
+                    ctx.lineTo(-35, 5);
+                    ctx.moveTo(45, 20);
+                    ctx.lineTo(35, 5);
+                    ctx.stroke();
+                    break;
+                    
+                case 'laugh_tear':
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.beginPath();
+                    ctx.ellipse(30, 8, 5, 8, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'meditate':
+                    ctx.strokeStyle = '#14b8a6';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 100, 25, Math.PI, 0);
+                    ctx.stroke();
+                    ctx.fillStyle = '#14b8a6' + '30';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 95, 20, 8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    for (let i = 0; i < 3; i++) {
+                        ctx.fillStyle = '#14b8a6' + '40';
+                        ctx.beginPath();
+                        ctx.arc(-15 + i * 15, 105 - Math.abs(i - 1) * 5, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    break;
+                    
+                case 'pray':
+                    ctx.fillStyle = skinColor;
+                    ctx.beginPath();
+                    ctx.ellipse(35, 15, 8, 12, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#d4a574';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(35, 0, 6, 10, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    break;
+                    
+                case 'tie':
+                    ctx.fillStyle = '#ea580c';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 35);
+                    ctx.lineTo(-8, 50);
+                    ctx.lineTo(0, 90);
+                    ctx.lineTo(8, 50);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#fb923c';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 35);
+                    ctx.lineTo(-5, 42);
+                    ctx.lineTo(0, 48);
+                    ctx.lineTo(5, 42);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                    
+                case 'coin_stack':
+                    for (let i = 0; i < 3; i++) {
+                        ctx.fillStyle = '#22c55e';
+                        ctx.beginPath();
+                        ctx.ellipse(30, 15 - i * 8, 12, 6, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#16a34a';
+                        ctx.font = 'bold 10px Arial';
+                        ctx.fillText('¥', 27, 18 - i * 8);
+                    }
+                    break;
+                    
+                case 'cup':
+                    ctx.fillStyle = '#7c3aed' + '30';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 95, 18, 6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#7c3aed';
+                    ctx.beginPath();
+                    ctx.roundRect(-12, 70, 24, 25, 3);
+                    ctx.fill();
+                    ctx.fillStyle = '#ddd6fe';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 73, 10, 4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'slouch':
+                    ctx.strokeStyle = colors[0];
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-30, 50);
+                    ctx.quadraticCurveTo(-40, 70, -35, 90);
+                    ctx.moveTo(30, 50);
+                    ctx.quadraticCurveTo(40, 70, 35, 90);
+                    ctx.stroke();
+                    break;
+                    
+                case 'arrow_down':
+                    ctx.fillStyle = '#374151';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -55);
+                    ctx.lineTo(-10, -40);
+                    ctx.lineTo(-5, -40);
+                    ctx.lineTo(-5, -25);
+                    ctx.lineTo(5, -25);
+                    ctx.lineTo(5, -40);
+                    ctx.lineTo(10, -40);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                    
+                case 'bed':
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    ctx.roundRect(-45, 55, 90, 30, 5);
+                    ctx.fill();
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.beginPath();
+                    ctx.ellipse(-30, 55, 20, 12, 0, Math.PI, 0);
+                    ctx.fill();
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.font = '20px Arial';
+                    ctx.fillText('🛏️', -40, 75);
+                    break;
+                    
+                case 'sparkle':
+                    for (let i = 0; i < 5; i++) {
+                        const angle = (i / 5) * Math.PI * 2;
+                        const r = 35 + (i % 2) * 10;
+                        ctx.fillStyle = '#db2777';
+                        ctx.font = '14px Arial';
+                        ctx.save();
+                        ctx.translate(
+                            Math.cos(angle) * r,
+                            -50 + Math.sin(angle) * r * 0.6
+                        );
+                        ctx.fillText('✨', -7, 0);
+                        ctx.restore();
+                    }
+                    break;
+                    
+                case 'pointer':
+                    ctx.fillStyle = '#2563eb';
+                    ctx.beginPath();
+                    ctx.moveTo(45, 30);
+                    ctx.lineTo(55, 50);
+                    ctx.lineTo(48, 50);
+                    ctx.lineTo(48, 70);
+                    ctx.lineTo(42, 70);
+                    ctx.lineTo(42, 50);
+                    ctx.lineTo(35, 50);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                    
+                case 'cards':
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#3d3d3d';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(25, -20, 20, 30, 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText('J', 32, 0);
+                    ctx.beginPath();
+                    ctx.roundRect(30, -15, 20, 30, 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#3d3d3d';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText('O', 37, 5);
+                    ctx.beginPath();
+                    ctx.roundRect(35, -10, 20, 30, 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#22c55e';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText('K', 42, 10);
+                    break;
+            }
+        }
+
+        function drawThinker(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'glasses');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'book', colors);
+        }
+
+        function drawGogo(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'short');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'open');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'rocket', colors);
+        }
+
+        function drawCtrl(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'long');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'half');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'magnifier', colors);
+        }
+
+        function drawSolo(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'closed');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'moon', colors);
+        }
+
+        function drawLover(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'long');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'heart');
+            drawMouth(ctx, 'tongue');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'heart_item', colors);
+        }
+
+        function drawFake(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'mask', colors);
+        }
+
+        function drawMum(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'ponytail');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'warm');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'baby', colors);
+        }
+
+        function drawAtm(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'sad');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'money', colors);
+        }
+
+        function drawWoc(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'short');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'shock');
+            drawMouth(ctx, 'shock');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'exclamation', colors);
+        }
+
+        function drawFuck(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'angry');
+            drawMouth(ctx, 'teeth');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'explosion', colors);
+        }
+
+        function drawImsb(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'sad');
+            drawMouth(ctx, 'sad');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'spiral', colors);
+        }
+
+        function drawOhNo(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'wide');
+            drawMouth(ctx, 'shock');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'question', colors);
+        }
+
+        function drawShit(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'x');
+            drawMouth(ctx, 'sad');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'cloud', colors);
+        }
+
+        function drawOjbk(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'closed');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'shrug', colors);
+        }
+
+        function drawHhh(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'short');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'closed');
+            drawMouth(ctx, 'open');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'laugh_tear', colors);
+        }
+
+        function drawMonk(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'bald');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'closed');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'meditate', colors);
+        }
+
+        function drawThank(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'star');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'pray', colors);
+        }
+
+        function drawMalo(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'sad');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'tie', colors);
+        }
+
+        function drawPoor(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'sad');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'coin_stack', colors);
+        }
+
+        function drawDrunk(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'half');
+            drawMouth(ctx, 'open');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'cup', colors);
+        }
+
+        function drawImfw(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'sad');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'slouch', colors);
+        }
+
+        function drawDior(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'arrow_down', colors);
+        }
+
+        function drawDead(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'x');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            ctx.globalAlpha = 0.3;
+            drawBaseBody(ctx, '#6b7280', '#9ca3af');
+            ctx.globalAlpha = 1;
+        }
+
+        function drawZzzz(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'messy');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'closed');
+            drawMouth(ctx, 'line');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'bed', colors);
+            drawAccessories(ctx, 'zzz_item', colors);
+        }
+
+        function drawSexy(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'long');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'sparkle', colors);
+        }
+
+        function drawBoss(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'short');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'confident');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'crown', colors);
+            drawAccessories(ctx, 'pointer', colors);
+        }
+
+        function drawJoker(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'big_smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+            drawAccessories(ctx, 'joker_hat', colors);
+            drawAccessories(ctx, 'clown_nose', colors);
+        }
+
+        function drawDefaultChar(ctx, colors, skin, hair) {
+            drawHair(ctx, hair, 'normal');
+            drawBaseHead(ctx, skin);
+            drawEyes(ctx, 'normal');
+            drawMouth(ctx, 'smile');
+            drawBaseBody(ctx, colors[0], colors[1]);
+        }
+
+        function copyResult() {
+            const code = document.getElementById('resultCode').textContent;
+            const name = document.getElementById('resultName').textContent;
+            const meme = document.getElementById('resultMeme').textContent;
+            const description = document.getElementById('resultDescription').textContent;
+            const match = document.getElementById('resultMatch').textContent;
+            
+            const text = `🤡 SBTI人格测试结果 🤡\n\n` +
+                `【${code}】${name}\n` +
+                `匹配度：${match}%\n\n` +
+                `${meme}\n\n` +
+                `${description}\n\n` +
+                `快来测测你是什么人格！\n` +
+                `（纯属娱乐，请勿当真）`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('结果已复制！');
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('结果已复制！');
+            });
+        }
+
+        function restart() {
+            document.getElementById('resultPage').classList.remove('active');
+            document.getElementById('startPage').classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            addFastClick(document.getElementById('startBtn'), startTest);
+            addFastClick(document.getElementById('copyBtn'), copyResult);
+            addFastClick(document.getElementById('restartBtn'), restart);
+            addFastClick(document.getElementById('backBtn'), goBack);
+        });
+    </script>
+</body>
+</html>

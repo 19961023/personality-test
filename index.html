@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SBTI人格测试</title>
     <style>
         * {
@@ -590,6 +590,21 @@
     </div>
 
     <script>
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.beginPath();
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
+
         const personalityTypes = {
             'THINK': {
                 name: '思考者',
@@ -989,22 +1004,34 @@
         let currentQuestion = 0;
         let answers = [];
         let startTime;
-        let touchMoved = false;
 
         function addFastClick(element, handler) {
-            element.addEventListener('click', handler);
-            element.addEventListener('touchstart', function(e) {
-                touchMoved = false;
-            }, { passive: true });
-            element.addEventListener('touchmove', function(e) {
-                touchMoved = true;
-            }, { passive: true });
-            element.addEventListener('touchend', function(e) {
-                if (!touchMoved) {
-                    e.preventDefault();
-                    handler.call(this, e);
-                }
-            });
+            if (!element) return;
+            
+            var isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            
+            if (isTouchDevice) {
+                var touchMoved = false;
+                var touchStartTime = 0;
+                
+                element.addEventListener('touchstart', function(e) {
+                    touchMoved = false;
+                    touchStartTime = Date.now();
+                }, { passive: true });
+                
+                element.addEventListener('touchmove', function(e) {
+                    touchMoved = true;
+                }, { passive: true });
+                
+                element.addEventListener('touchend', function(e) {
+                    if (!touchMoved && (Date.now() - touchStartTime) < 500) {
+                        e.preventDefault();
+                        handler.call(element, e);
+                    }
+                }, { passive: false });
+            } else {
+                element.addEventListener('click', handler);
+            }
         }
 
         function selectQuestions() {
@@ -2876,25 +2903,41 @@
             const description = document.getElementById('resultDescription').textContent;
             const match = document.getElementById('resultMatch').textContent;
             
-            const text = `🤡 SBTI人格测试结果 🤡\n\n` +
-                `【${code}】${name}\n` +
-                `匹配度：${match}%\n\n` +
-                `${meme}\n\n` +
-                `${description}\n\n` +
-                `快来测测你是什么人格！\n` +
-                `（纯属娱乐，请勿当真）`;
+            const text = '🤡 SBTI人格测试结果 🤡\n\n' +
+                '【' + code + '】' + name + '\n' +
+                '匹配度：' + match + '%\n\n' +
+                meme + '\n\n' +
+                description + '\n\n' +
+                '快来测测你是什么人格！\n' +
+                '（纯属娱乐，请勿当真）';
             
-            navigator.clipboard.writeText(text).then(() => {
-                alert('结果已复制！');
-            }).catch(() => {
-                const textarea = document.createElement('textarea');
+            function fallbackCopy() {
+                var textarea = document.createElement('textarea');
                 textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                textarea.style.top = '0';
                 document.body.appendChild(textarea);
+                textarea.focus();
                 textarea.select();
-                document.execCommand('copy');
+                try {
+                    var successful = document.execCommand('copy');
+                    alert('结果已复制！');
+                } catch (err) {
+                    alert('复制失败，请手动复制');
+                }
                 document.body.removeChild(textarea);
-                alert('结果已复制！');
-            });
+            }
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    alert('结果已复制！');
+                }).catch(function() {
+                    fallbackCopy();
+                });
+            } else {
+                fallbackCopy();
+            }
         }
 
         function restart() {
